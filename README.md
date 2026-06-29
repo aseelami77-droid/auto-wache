@@ -1,36 +1,135 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Auto Wäsche — Premium Car Wash Web Application
 
-## Getting Started
+A production-ready full-stack web application for Auto Wäsche, a premium car wash business in Jeddah, Saudi Arabia.
 
-First, run the development server:
+**Tech Stack:** Next.js 15 · TypeScript · Tailwind CSS · Supabase · PostgreSQL
+
+---
+
+## Features
+
+**Public Website**
+- Luxury homepage with animated hero, stats, testimonials, FAQ
+- Services page with pricing and booking CTAs
+- Gallery with category filter and lightbox
+- Multi-step booking form with business hours validation
+- About and Contact pages
+
+**Admin Dashboard**
+- Login with Supabase Auth
+- Bookings management (status updates, filters)
+- Customer profiles and visit history
+- Services CRUD with image upload
+- Gallery management
+- Reviews approval and featuring
+- Analytics with revenue and booking charts
+- Business settings (hours, contact info, logo)
+- Profile and password management
+
+---
+
+## Setup
+
+### 1. Clone and install
+
+```bash
+git clone <your-repo-url>
+cd auto-wasche
+npm install
+```
+
+### 2. Create a Supabase project
+
+1. Go to [supabase.com](https://supabase.com) and create a new project
+2. Copy your **Project URL** and **Anon Key** from Settings → API
+3. Copy your **Service Role Key** from Settings → API
+
+### 3. Run the database schema
+
+1. In your Supabase dashboard, go to **SQL Editor**
+2. Open `schema.sql` from this project
+3. Paste the entire contents and click **Run**
+
+### 4. Create storage buckets
+
+In Supabase → **Storage**, create these public buckets: `gallery`, `services`, `settings`
+
+Or run in SQL Editor:
+```sql
+INSERT INTO storage.buckets (id, name, public) VALUES ('gallery', 'gallery', TRUE);
+INSERT INTO storage.buckets (id, name, public) VALUES ('services', 'services', TRUE);
+INSERT INTO storage.buckets (id, name, public) VALUES ('settings', 'settings', TRUE);
+```
+
+### 5. Create your admin account
+
+In Supabase → **Authentication → Users**, invite your email address.
+
+### 6. Configure environment variables
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in `.env.local`:
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
+
+### 7. Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Public site: http://localhost:3000
+- Admin: http://localhost:3000/admin
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Deployment on Vercel
 
-## Learn More
+1. Push to GitHub and import project at [vercel.com](https://vercel.com)
+2. Add all four environment variables in Vercel project settings
+3. Deploy — Vercel auto-detects Next.js
 
-To learn more about Next.js, take a look at the following resources:
+In Supabase → **Authentication → URL Configuration**, add your Vercel domain to allowed redirect URLs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project Structure
 
-## Deploy on Vercel
+```
+app/
+  (public)/        # Home, Services, Gallery, Booking, About, Contact
+  admin/           # Dashboard, Bookings, Customers, Services, Gallery, Reviews, Analytics, Settings, Profile
+  auth/login/      # Admin login
+components/
+  ui/              # Button, Card, Input, Select, Dialog, Badge, Toast
+  public/          # Hero, BookingForm, GalleryGrid, Testimonials, FAQ
+  admin/           # Sidebar, Topbar, StatsCard, Charts
+  layout/          # Header, Footer
+lib/
+  supabase/        # client.ts, server.ts, admin.ts
+  validations/     # Zod schemas (booking, service, contact, settings)
+  business-hours.ts
+  constants.ts
+  utils.ts
+actions/           # Server Actions (bookings, services, gallery, reviews, settings, auth, contact)
+types/database.ts  # TypeScript database types
+middleware.ts      # Route protection
+schema.sql         # Full production database schema
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Security
+
+- Admin routes protected by Next.js middleware + server-side auth verification
+- RLS enabled on all database tables
+- Service role key used only in Server Actions (server-side)
+- All inputs validated with Zod on both client and server
+- No secrets exposed to the browser
